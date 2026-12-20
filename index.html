@@ -209,5 +209,14 @@ document.querySelector('#share-page').addEventListener('click', async event => {
   }
 });
 </script>
+<script>
+fetch('https://chaimspro-pageviews.whence.workers.dev/view', {
+  method: 'POST',
+  credentials: 'omit',
+  keepalive: true,
+  referrerPolicy: 'no-referrer'
+}).catch(() => {});
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ed9ea8a15e8240c09b162abb9138dd3a"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
