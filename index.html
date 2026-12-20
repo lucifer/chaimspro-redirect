@@ -75,6 +75,12 @@ input::placeholder, textarea::placeholder { color: #bdbdbd; opacity: 1; }
 <li><a style="color:var(--green)" href="https://www.ontario.ca/document/your-guide-employment-standards-act-0/filing-claim">Ontario employment standards: how to file a claim</a></li>
 </ul>
 </div></section>
+<aside class="section" aria-labelledby="share-heading"><div class="wrap hero-card">
+<h2 id="share-heading">Help others find this page</h2>
+<p>Know a customer or former staff member who might find this useful? Share the link on social media or send it directly.</p>
+<a id="share-page" href="https://chaimspro.ca/" class="button" style="margin-top:14px">Share this page</a>
+<p id="share-status" role="status"></p>
+</div></aside>
 <aside class="section" aria-labelledby="site-visits-heading"><div class="wrap hero-card">
 <h2 id="site-visits-heading">Planned visits to Pickering and Mississauga</h2>
 <p>We’re arranging peaceful visits to both locations to stand with customers who are having trouble booking prepaid sessions. We’d like to ask the business how customers with existing packages can book their remaining sessions while new packages are being offered.</p>
@@ -188,6 +194,20 @@ form.addEventListener('submit', async event => {
   window.location.href = 'mailto:whence@sent.com?subject=' + subject + '&body=' + body;
 });
 submitButton.disabled = false;
+document.querySelector('#share-page').addEventListener('click', async event => {
+  event.preventDefault();
+  const url = event.currentTarget.href;
+  const status = document.querySelector('#share-status');
+  try {
+    if (navigator.share) await navigator.share({ title: 'Independent customer support', url });
+    else {
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'Link copied. Paste it into a post or message.';
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') status.textContent = 'Copy and share this link: ' + url;
+  }
+});
 </script>
 </body>
 </html>
