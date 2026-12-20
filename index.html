@@ -43,13 +43,15 @@ input::placeholder, textarea::placeholder { color: #bdbdbd; opacity: 1; }
 <header class="header"><div class="wrap brand">Independent customer group</div></header>
 <main>
 <section class="wrap hero">
-<div><div class="eyebrow">An independent customer survey</div><h1>Need help with a prepaid package or a pay concern?</h1><p class="lead">If you bought a package from Chaims Pro or worked there, use this form to help us understand your situation and point you toward the appropriate support.</p><a class="button" href="#survey">Get help with next steps <span aria-hidden="true">&nbsp;↓</span></a></div>
+<div><div class="eyebrow">An independent customer survey</div><h1>Need help with a prepaid package or a pay concern?</h1><p class="lead">If you bought a package from Chaimspro or worked there, use this form to help us understand your situation and point you toward the appropriate support.</p><a class="button" href="#survey">Get help with next steps <span aria-hidden="true">&nbsp;↓</span></a></div>
 <aside class="hero-card"><h2>How we can help</h2><p>We’re an independent customer group. If you opt in to follow-up, we can help you identify where to raise your concern. We’ll ask for your permission before sharing your account with anyone outside the group. The form itself does not file an official complaint.</p></aside>
 </section>
 <section class="section" id="survey"><div class="wrap"><div class="form-shell"><div class="eyebrow">Share a firsthand account</div><h2>How many sessions did you use?</h2><p class="section-intro">Include how many sessions you purchased and used, and what happened when you tried to book any remaining sessions. Approximate dates and firsthand details help us understand which next steps may fit.</p>
-<div class="hero-card" style="margin:0 0 28px"><h2>Former staff with a pay concern</h2><p>If you previously worked for Chaims Pro and have a concern about pay, you can share your own experience. Select the former staff option and include what you expected to receive, what you received, and any response to your follow-up.</p></div>
+<div class="hero-card" style="margin:0 0 28px"><h2>Former staff with a pay concern</h2><p>If you previously worked for Chaimspro and have a concern about pay, you can share your own experience. Select the former staff option and include what you expected to receive, what you received, and any response to your follow-up.</p></div>
 <form id="experience-form">
+<div hidden aria-hidden="true"><label for="website">Leave this blank</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 <div class="form-grid">
+<div class="field full"><label for="location">Which location does this concern?</label><select id="location" name="location"><option value="">Select a location (optional)</option><option>Mississauga</option><option>Pickering</option><option>Both locations</option><option>Other or unsure</option></select></div>
 <div class="field full"><label for="respondent-type">I’m getting in touch as a…</label><select id="respondent-type" name="respondentType" required><option value="">Choose one</option><option value="Customer with unused sessions">Customer</option><option value="Former staff member owed money">Former staff member with a pay concern</option><option>Both a customer and former staff member</option></select></div>
 <div class="field"><label for="package">What kind of package did you buy?</label><input id="package" name="package" placeholder="For example, 10 sessions" required></div>
 <div class="field"><label for="purchase-date">About when did you buy it?</label><input id="purchase-date" name="purchaseDate" type="month"></div>
@@ -62,6 +64,7 @@ input::placeholder, textarea::placeholder { color: #bdbdbd; opacity: 1; }
 <div class="field full"><label class="checkbox"><input type="checkbox" name="followup" value="yes"><span>You may email me about next steps. Include your email above if you’d like a reply.</span></label></div>
 </div>
 <p class="notice" id="response-notice">This form prepares a draft in your email app. Review it and press Send there. You can also email <a style="color:inherit" href="mailto:whence@sent.com">whence@sent.com</a> directly. Avoid including payment details or someone else’s personal information.</p>
+<div id="captcha"></div>
 <button class="button" type="submit" disabled>Open email draft</button><p class="submit-note" id="submit-note" role="status"></p>
 </form></div></div></section>
 <section class="section"><div class="wrap">
@@ -71,6 +74,10 @@ input::placeholder, textarea::placeholder { color: #bdbdbd; opacity: 1; }
 <li><a style="color:var(--green)" href="https://www.ontario.ca/page/filing-consumer-complaint">Consumer Protection Ontario: how to file a consumer complaint</a></li>
 <li><a style="color:var(--green)" href="https://www.ontario.ca/document/your-guide-employment-standards-act-0/filing-claim">Ontario employment standards: how to file a claim</a></li>
 </ul>
+</div></section>
+<section class="section"><div class="wrap hero-card">
+<h2>Dermaspark, please get in touch for more information.</h2>
+<a class="button" href="mailto:whence@sent.com">Email the independent customer group</a>
 </div></section>
 </main>
 <footer class="footer"><div class="wrap">Independent survey about prepaid sessions and former staff experiences.</div></footer>
@@ -105,6 +112,17 @@ respondentType.addEventListener('change', updateQuestions);
 updateQuestions();
 
 const directSubmission = Boolean(document.querySelector('meta[name="direct-submission"]'));
+const captchaKey = document.querySelector('meta[name="turnstile-sitekey"]')?.content;
+if (directSubmission && captchaKey) {
+  const widget = document.querySelector('#captcha');
+  widget.className = 'cf-turnstile';
+  widget.dataset.sitekey = captchaKey;
+  widget.dataset.theme = 'dark';
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  script.async = true;
+  document.head.append(script);
+}
 if (directSubmission) {
   submitButton.textContent = 'Submit response';
   document.querySelector('#response-notice').textContent =
@@ -136,12 +154,14 @@ form.addEventListener('submit', async event => {
     } catch {
       note.textContent = 'Could not save your response. Please try again.';
     } finally {
+      if (captchaKey) window.turnstile?.reset();
       submitButton.disabled = false;
     }
     return;
   }
   const fields = [
     ['respondentType', 'Responding as'],
+    ['location', 'Location'],
     ['package', 'Package'],
     ['purchaseDate', 'Purchase month'],
     ['sessionsPurchased', 'Sessions purchased'],
